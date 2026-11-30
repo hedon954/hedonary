@@ -1,5 +1,7 @@
 # Hedonary - Patterns
 
+English · [Simplified Chinese](README.zh-CN.md)
+
 A pattern should cover the following points.
 
 - **Context.** Where did the problem occur?

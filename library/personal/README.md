@@ -1,5 +1,7 @@
 # Hedonary - Personal
 
+English · [Simplified Chinese](README.zh-CN.md)
+
 | File | Contents |
 | ---------------- | ------------------------------------------ |
 | profile.md | Professional background, technology stack, and areas of expertise |

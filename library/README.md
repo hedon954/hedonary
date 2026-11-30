@@ -1,5 +1,7 @@
 # Hedonary Library
 
+English · [Simplified Chinese](README.zh-CN.md)
+
 | Directory | Purpose | Examples |
 | --------- | -------------------- | ---------------------------------- |
 | personal | Context for working together | Engineering principles, design preferences, collaboration habits |

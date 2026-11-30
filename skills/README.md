@@ -1,5 +1,7 @@
 # Hedonary Skills
 
+English · [Simplified Chinese](README.zh-CN.md)
+
 ```mermaid
 flowchart TD
     C["Capture<br/>Identify and record lessons"] --> L["Library<br/>Reusable resources"]
