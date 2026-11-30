@@ -1,0 +1,3 @@
+[submodule "library/templates/swift-macos-app-template"]
+	path = library/templates/swift-macos-app-template
+	url = https://github.com/hedon954/swift-macos-app-template.git
