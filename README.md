@@ -14,6 +14,8 @@ English · [Simplified Chinese](README.zh-CN.md)
 make sync-skills
 ```
 
+The first run creates `.venv` and installs [Rich](https://github.com/Textualize/rich) for the result table.
+
 This flattens each skill that contains `SKILL.md` into `~/.agents/skills/<skill-name>/`. If a destination skill already exists and differs, the command stops and reports the conflict. Overwrite those destination skills with:
 
 ```bash

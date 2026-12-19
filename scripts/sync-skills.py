@@ -10,9 +10,30 @@ import shutil
 import sys
 from pathlib import Path
 
+try:
+    from rich import box
+    from rich.console import Console
+    from rich.table import Table
+    from rich.text import Text
+except ImportError as error:  # pragma: no cover - environment setup
+    raise SystemExit(
+        "Rich is required to render the sync table. Run: make deps"
+    ) from error
+
 
 SKIP_FILE_NAMES = {".DS_Store", ".gitkeep"}
 DEFAULT_DEST = Path.home() / ".agents" / "skills"
+ACTION_STYLES = {
+    "added": "green",
+    "overwritten": "yellow",
+    "unchanged": "dim",
+    "conflict": "red",
+}
+ACTION_FROM_PLAN = {
+    "install": "added",
+    "overwrite": "overwritten",
+    "unchanged": "unchanged",
+}
 
 
 def repo_root() -> Path:
@@ -137,6 +158,60 @@ def find_source_conflicts(skills: list[Path]) -> dict[str, list[Path]]:
     return {name: paths for name, paths in grouped.items() if len(paths) > 1}
 
 
+def display_path(path: Path) -> str:
+    resolved = path.expanduser()
+    try:
+        relative = resolved.resolve().relative_to(Path.home())
+    except (OSError, ValueError):
+        return str(resolved)
+    return f"~/{relative.as_posix()}"
+
+
+def console_for(stream) -> Console:
+    width = shutil.get_terminal_size(fallback=(100, 24)).columns
+    return Console(file=stream, highlight=False, soft_wrap=False, width=width)
+
+
+def action_text(action: str) -> Text:
+    return Text(action, style=ACTION_STYLES.get(action, ""))
+
+
+def print_table(
+    headers: tuple[str, ...],
+    rows: list[tuple[str, ...]],
+    action_index: int | None = None,
+    stream=None,
+    caption: str | None = None,
+    nowrap_headers: tuple[str, ...] = (),
+) -> None:
+    stream = sys.stdout if stream is None else stream
+    table = Table(
+        box=box.SIMPLE_HEAD,
+        header_style="bold",
+        pad_edge=False,
+        expand=False,
+        caption=caption,
+        caption_style="dim",
+    )
+    nowrap = set(nowrap_headers)
+    if action_index is not None:
+        nowrap.add(headers[action_index])
+    for header in headers:
+        table.add_column(
+            header,
+            overflow="fold",
+            no_wrap=header in nowrap,
+        )
+
+    for row in rows:
+        cells: list[str | Text] = list(row)
+        if action_index is not None:
+            cells[action_index] = action_text(row[action_index])
+        table.add_row(*cells)
+
+    console_for(stream).print(table)
+
+
 def describe_dest_conflict(source: Path, dest: Path) -> str:
     if dest.is_symlink():
         return f"{dest} is a symlink"
@@ -178,10 +253,12 @@ def sync_skills(
     skills = discover_skills(source)
     source_conflicts = find_source_conflicts(skills)
     if source_conflicts:
-        print("Source skill names collide after flattening:", file=sys.stderr)
-        for name, paths in sorted(source_conflicts.items()):
-            joined = ", ".join(str(path) for path in paths)
-            print(f"  {name}: {joined}", file=sys.stderr)
+        console_for(sys.stderr).print("Source skill names collide after flattening:")
+        rows = [
+            (name, ", ".join(display_path(path) for path in paths))
+            for name, paths in sorted(source_conflicts.items())
+        ]
+        print_table(("Skill", "Sources"), rows, stream=sys.stderr, nowrap_headers=("Skill",))
         return 1
 
     if not skills:
@@ -207,20 +284,53 @@ def sync_skills(
             dest_conflicts.append((name, target, reason))
 
     if dest_conflicts:
-        print("Destination conflicts detected. Re-run with --force to overwrite:", file=sys.stderr)
-        for name, target, reason in dest_conflicts:
-            print(f"  {name} -> {target}: {reason}", file=sys.stderr)
+        console_for(sys.stderr).print(
+            f"Destination conflicts in {display_path(dest)}. "
+            "Re-run with --force to overwrite:"
+        )
+        rows = [
+            ("conflict", name, reason)
+            for name, _target, reason in dest_conflicts
+        ]
+        print_table(
+            ("Action", "Skill", "Detail"),
+            rows,
+            action_index=0,
+            stream=sys.stderr,
+            nowrap_headers=("Skill",),
+        )
         return 1
 
     if not dry_run:
         dest.mkdir(parents=True, exist_ok=True)
+        for action, skill, target, _reason in planned:
+            if action == "unchanged":
+                continue
+            copy_skill(skill, target)
 
-    for action, skill, target, reason in planned:
-        prefix = "dry-run " if dry_run else ""
-        print(f"{prefix}{action}: {skill_name(skill)} -> {target} ({reason})")
-        if dry_run or action == "unchanged":
-            continue
-        copy_skill(skill, target)
+    if dry_run:
+        console_for(sys.stdout).print("Dry run: no files written.")
+
+    console_for(sys.stdout).print(f"Destination: {display_path(dest)}")
+    rows = [
+        (ACTION_FROM_PLAN[action], skill_name(skill))
+        for action, skill, _target, _reason in planned
+    ]
+    counts = {key: 0 for key in ("added", "overwritten", "unchanged")}
+    for action, _skill, _target, _reason in planned:
+        counts[ACTION_FROM_PLAN[action]] += 1
+    caption = (
+        f"{counts['added']} added, "
+        f"{counts['overwritten']} overwritten, "
+        f"{counts['unchanged']} unchanged"
+    )
+    print_table(
+        ("Action", "Skill"),
+        rows,
+        action_index=0,
+        caption=caption,
+        nowrap_headers=("Skill",),
+    )
 
     return 0
 
