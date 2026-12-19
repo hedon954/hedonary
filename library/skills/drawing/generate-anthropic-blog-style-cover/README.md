@@ -8,7 +8,13 @@ It is inspired by the visual language of some Claude / Anthropic blog covers. It
 
 ## Install
 
-Copy the whole `generate-anthropic-blog-style-cover/` directory from this library.
+From the Hedonary repository root, flatten and sync every library skill, including this one:
+
+```bash
+make sync-skills
+```
+
+That copies this skill to `~/.agents/skills/generate-anthropic-blog-style-cover/`. To install only this skill, copy the whole `generate-anthropic-blog-style-cover/` directory.
 
 ### Claude Code
 

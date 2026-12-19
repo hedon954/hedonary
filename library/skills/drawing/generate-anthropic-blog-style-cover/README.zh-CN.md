@@ -8,7 +8,13 @@
 
 ## 安装
 
-从本资源库复制整个 `generate-anthropic-blog-style-cover/` 目录。
+在 Hedonary 仓库根目录执行下面的命令，会平铺并同步全部资源库 skills，包括本 skill：
+
+```bash
+make sync-skills
+```
+
+这会把本 skill 复制到 `~/.agents/skills/generate-anthropic-blog-style-cover/`。如果只安装本 skill，复制整个 `generate-anthropic-blog-style-cover/` 目录即可。
 
 ### Claude Code
 

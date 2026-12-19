@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Flatten library skills and sync them into a user skills directory."""
+
+from __future__ import annotations
+
+import argparse
+import filecmp
+import os
+import shutil
+import sys
+from pathlib import Path
+
+
+SKIP_FILE_NAMES = {".DS_Store", ".gitkeep"}
+DEFAULT_DEST = Path.home() / ".agents" / "skills"
+
+
+def repo_root() -> Path:
+    return Path(__file__).resolve().parent.parent
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Flatten skills from library/skills and sync each skill directory "
+            "into ~/.agents/skills/<skill-name>/."
+        )
+    )
+    parser.add_argument(
+        "--source",
+        type=Path,
+        default=repo_root() / "library" / "skills",
+        help="Nested skills tree to flatten. Default: <repo>/library/skills",
+    )
+    parser.add_argument(
+        "--dest",
+        type=Path,
+        default=DEFAULT_DEST,
+        help="Flat skills directory to update. Default: ~/.agents/skills",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite destination skills that differ from the library copy.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Report planned actions without writing files.",
+    )
+    return parser.parse_args(argv)
+
+
+def is_skill_dir(path: Path) -> bool:
+    return path.is_dir() and (path / "SKILL.md").is_file()
+
+
+def discover_skills(source: Path) -> list[Path]:
+    if not source.is_dir():
+        raise FileNotFoundError(f"Skill source does not exist: {source}")
+
+    skills: list[Path] = []
+    for dirpath, dirnames, _filenames in os.walk(source):
+        current = Path(dirpath)
+        dirnames[:] = [name for name in dirnames if name not in {".git", "__pycache__"}]
+        if is_skill_dir(current):
+            skills.append(current)
+            dirnames[:] = []
+    skills.sort(key=lambda path: path.relative_to(source).as_posix())
+    return skills
+
+
+def skill_name(skill_dir: Path) -> str:
+    name = skill_dir.name
+    if name in {"", ".", ".."} or "/" in name or os.sep in name:
+        raise ValueError(f"Invalid skill directory name: {skill_dir}")
+    return name
+
+
+def iter_skill_files(skill_dir: Path) -> list[Path]:
+    files: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(skill_dir):
+        dirnames[:] = [name for name in dirnames if name not in {".git", "__pycache__"}]
+        for filename in filenames:
+            if filename in SKIP_FILE_NAMES:
+                continue
+            files.append(Path(dirpath) / filename)
+    files.sort()
+    return files
+
+
+def relative_files(skill_dir: Path) -> dict[str, Path]:
+    mapping: dict[str, Path] = {}
+    for path in iter_skill_files(skill_dir):
+        mapping[path.relative_to(skill_dir).as_posix()] = path
+    return mapping
+
+
+def trees_equal(source: Path, dest: Path) -> bool:
+    if dest.is_symlink() or not dest.is_dir():
+        return False
+
+    source_files = relative_files(source)
+    dest_files = relative_files(dest)
+    if source_files.keys() != dest_files.keys():
+        return False
+
+    for relative, source_file in source_files.items():
+        dest_file = dest_files[relative]
+        if dest_file.is_symlink() or not dest_file.is_file():
+            return False
+        if not filecmp.cmp(source_file, dest_file, shallow=False):
+            return False
+        if (source_file.stat().st_mode & 0o111) != (dest_file.stat().st_mode & 0o111):
+            return False
+    return True
+
+
+def copy_skill(source: Path, dest: Path) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_symlink() or dest.is_file():
+        dest.unlink()
+    elif dest.is_dir():
+        shutil.rmtree(dest)
+    shutil.copytree(
+        source,
+        dest,
+        ignore=shutil.ignore_patterns(*SKIP_FILE_NAMES, "__pycache__"),
+        symlinks=False,
+    )
+
+
+def find_source_conflicts(skills: list[Path]) -> dict[str, list[Path]]:
+    grouped: dict[str, list[Path]] = {}
+    for skill in skills:
+        grouped.setdefault(skill_name(skill), []).append(skill)
+    return {name: paths for name, paths in grouped.items() if len(paths) > 1}
+
+
+def describe_dest_conflict(source: Path, dest: Path) -> str:
+    if dest.is_symlink():
+        return f"{dest} is a symlink"
+    if dest.is_file():
+        return f"{dest} is a file"
+    if not dest.is_dir():
+        return f"{dest} exists and is not a skill directory"
+
+    source_files = set(relative_files(source))
+    dest_files = set(relative_files(dest))
+    missing = sorted(source_files - dest_files)
+    extra = sorted(dest_files - source_files)
+    changed = sorted(
+        relative
+        for relative in source_files & dest_files
+        if not filecmp.cmp(source / relative, dest / relative, shallow=False)
+        or ((source / relative).stat().st_mode & 0o111)
+        != ((dest / relative).stat().st_mode & 0o111)
+    )
+
+    details: list[str] = []
+    if changed:
+        details.append("changed: " + ", ".join(changed))
+    if missing:
+        details.append("missing: " + ", ".join(missing))
+    if extra:
+        details.append("extra: " + ", ".join(extra))
+    if not details:
+        details.append("destination differs from the library copy")
+    return "; ".join(details)
+
+
+def sync_skills(
+    source: Path,
+    dest: Path,
+    force: bool,
+    dry_run: bool,
+) -> int:
+    skills = discover_skills(source)
+    source_conflicts = find_source_conflicts(skills)
+    if source_conflicts:
+        print("Source skill names collide after flattening:", file=sys.stderr)
+        for name, paths in sorted(source_conflicts.items()):
+            joined = ", ".join(str(path) for path in paths)
+            print(f"  {name}: {joined}", file=sys.stderr)
+        return 1
+
+    if not skills:
+        print(f"No skills with SKILL.md found under {source}")
+        return 0
+
+    planned: list[tuple[str, Path, Path, str]] = []
+    dest_conflicts: list[tuple[str, Path, str]] = []
+
+    for skill in skills:
+        name = skill_name(skill)
+        target = dest / name
+        if not target.exists() and not target.is_symlink():
+            planned.append(("install", skill, target, "destination is missing"))
+            continue
+        if trees_equal(skill, target):
+            planned.append(("unchanged", skill, target, "already in sync"))
+            continue
+        reason = describe_dest_conflict(skill, target)
+        if force:
+            planned.append(("overwrite", skill, target, reason))
+        else:
+            dest_conflicts.append((name, target, reason))
+
+    if dest_conflicts:
+        print("Destination conflicts detected. Re-run with --force to overwrite:", file=sys.stderr)
+        for name, target, reason in dest_conflicts:
+            print(f"  {name} -> {target}: {reason}", file=sys.stderr)
+        return 1
+
+    if not dry_run:
+        dest.mkdir(parents=True, exist_ok=True)
+
+    for action, skill, target, reason in planned:
+        prefix = "dry-run " if dry_run else ""
+        print(f"{prefix}{action}: {skill_name(skill)} -> {target} ({reason})")
+        if dry_run or action == "unchanged":
+            continue
+        copy_skill(skill, target)
+
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    try:
+        return sync_skills(
+            source=args.source.expanduser().resolve(),
+            dest=args.dest.expanduser(),
+            force=args.force,
+            dry_run=args.dry_run,
+        )
+    except (FileNotFoundError, ValueError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
