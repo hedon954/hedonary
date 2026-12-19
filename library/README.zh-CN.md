@@ -5,7 +5,7 @@
 | 目录      | 核心定位             | 具体例子                           |
 | --------- | -------------------- | ---------------------------------- |
 | personal  | 个人协作上下文       | 工程原则、审美、协作偏好           |
-| skills    | AI 可调用的能力      | PRD、ADR、Verify、生图、调研       |
+| skills    | AI 可调用的能力      | PRD、ADR、Verify、博客封面、调研       |
 | patterns  | 经实践验证的解决方案 | SwiftUI 性能优化、ReAct 多媒体保留 |
 | templates | 可直接复用的工程骨架 | GitHub Template、CI/CD、项目规范   |
 | packages  | 可直接复用的代码实现 | LLM Log、Model Provider、更新检查  |
