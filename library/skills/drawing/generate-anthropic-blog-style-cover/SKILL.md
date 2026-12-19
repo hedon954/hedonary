@@ -66,15 +66,14 @@ See `references/concept-playbook.md`.
 
 Follow `references/visual-language.md`:
 
-- **Editorial illustration**, flat geometry or hand-drawn ink. A light print, paper, or ink-grain texture.
+- **Editorial print illustration**, led by **unoutlined flat geometric color blocks** (default) or a **single bold ink line on a solid colored ground** (when a curve, path, or boundary line is the metaphor). Avoid wrapping every small shape in sketchy black outlines.
 - **One main visual focus**, about two to five kinds of form, and generous negative space. Avoid complex scenes, UI component showcases, and technical architecture diagrams.
-- Black or dark charcoal line, with a moderate handmade stroke and imperfect edges. Avoid delicate 3D shadow, glassmorphism, and glow.
-- Limit color to **one main background plus black or warm off-white, and optionally one accent**. Prefer plain families such as terracotta, warm beige, gray-blue, and sage, and **change the palette with the topic**.
-- Prefer differences of size, density, direction, repetition, and truncation to express a mechanism.
+- **Visible print roughness**: coarse risograph or screenprint grain across every color fill and paper surface, matte uncoated stock, and slightly imperfect registration. Never smooth digital vector fills, drop shadows, paper thickness, realistic lighting, glassmorphism, or glow.
+- Keep the palette restrained and change it with the topic, using either **one rich colored ground plus charcoal ink and warm off-white** or **a warm cream ground anchored by two to three large muted earth-tone color blocks**. Avoid scattering dense dark charcoal fragments on bare pale paper, which reads as gloomy or bleak.
+- Prefer clean geometric units and differences of size, density, direction, repetition, and truncation to express a mechanism.
 - Asymmetric tension is welcome when the visual center stays clear. About **35%–55% breathing room** is an empirical design target, not a hard formula.
-- Texture stays faint and consistent. Clarity outranks texture.
 
-**Do not default to**: chibi characters, hacker silhouettes, floating brand logos, blue-purple tech gradients, glowing shields, robot heads, dense icons, photoreal clouds, 3D cloud-migration scenes, or long explanatory text.
+**Do not default to**: chibi characters, hacker silhouettes, floating brand logos, blue-purple tech gradients, glowing shields, robot heads, dense icons, photoreal clouds, 3D cloud-migration scenes, photorealistic paper-craft shadows, or long explanatory text.
 
 ### Step 4 · Write the image prompt and run it
 
@@ -103,12 +102,16 @@ Check the output against the five items in `references/quality-rubric.md`:
 5. **Format**: 16:9, no text, no logo, readable as a thumbnail.
 
 If the user says it looks too AI or too complex: **remove objects, remove glow and 3D, and merge layers**, while keeping the article anchor and the conflict.  
+If the user says it is too smooth or too vector-like: **increase visible coarse risograph grain across all fills and remove clean vector smoothness or sketchy outlines**.  
+If the user says it feels gloomy, dark, or muddy: **replace dense dark jagged debris on bare pale paper with clean geometric units and brighter, larger color blocks**.  
 If the user says it is too abstract or off-topic: **make the core object and the resulting change clearer**. Do not add text or brand marks as a shortcut.  
-If the user says the previous image was better: return to the last approved concept and change only the stated problem. Do not rebuild the whole composition.
+If the user likes the previous layout but rejects its medium, texture, or brushwork: **do not keep feeding the flawed image back into image-to-image editing** (which locks in bad outlines and texture). Describe the approved layout in words and redraw fresh; if the user supplies a style reference image, borrow only its grain, flatness, and color temperature—never copy its composition or shapes.  
+If the user says the previous image was already right in style and only wants a local change: return to that approved image as the edit base and change only the stated detail. Do not rebuild the whole composition.
 
 ## Output contract
 
 - When an image tool is available, output the image. If an explanation is needed, use one sentence for the chosen visual metaphor. Do not write a long design report.
+- During visual exploration and revision, generate and present candidate images only; do not modify article files, create multiple draft files in the target project, or run unrelated build/browser checks until the user approves a version.
 - Do not add the article title or subtitle to the image. Even when the user supplies a title, it is **input for understanding the meaning**, not default typesetting.
 - Prefer `PNG` when export is available. Suggested size is `1920 × 1080` or another 16:9 size. A blog-optimized WebP may be added. If the generator cannot hit an exact size, crop without cutting off the key visual elements.
 - Do not claim that the result matches Anthropic's official design system. This skill is **an original visual method inspired by some of those editorial illustrations**.
