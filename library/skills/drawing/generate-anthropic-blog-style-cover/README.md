@@ -48,6 +48,6 @@ and carry different meanings.
 - `references/visual-language.md`: color, composition, line, and counterexamples.
 - `references/concept-playbook.md`: how to distill a visual metaphor from different kinds of articles.
 - `references/prompt-template.md`: general image prompts and edit prompts.
-- `references/quality-rubric.md`: quality checks and revision rules after feedback.
+- `references/quality-rubric.md`: review checklist and revision rules after feedback.
 
 Image generation depends on the image tools available to the agent. Installing the skill does not by itself grant image-generation ability.

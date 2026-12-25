@@ -47,6 +47,6 @@ make sync-skills
 - `references/visual-language.md`：色彩、构图、线条与反面案例。
 - `references/concept-playbook.md`：从不同类型文章提炼视觉隐喻。
 - `references/prompt-template.md`：通用生图提示词和编辑提示词。
-- `references/quality-rubric.md`：质量检查与反馈后修改规则。
+- `references/quality-rubric.md`：检查清单与反馈后修改规则。
 
 图片生成依赖 Agent 所连接的图像工具；仅安装 Skill 不会自动赋予生图能力。

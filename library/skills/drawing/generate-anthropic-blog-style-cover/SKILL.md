@@ -102,7 +102,7 @@ If the user asks for N alternatives, generate N covers whose **concepts actually
 
 ### Step 5 · Review the output and iterate
 
-Open every generated image and score it against `references/quality-rubric.md` before showing it as a candidate. If topic anchor or argument is below 2, revise instead of presenting it as done; when you do show a weak draft, say plainly which item it fails. Check these five items:
+Open every generated image before showing it. If it drifts out of the visual language (3D, scenery, shadows) or loses the chosen concept, redraw it before presenting. Use `references/quality-rubric.md` as a checklist, not a score. Keep these five items in mind:
 
 1. **Topic recognition**: Without the article title, can the core object be recognized?
 2. **Argument**: Can the viewer see why this article was written?
@@ -137,6 +137,6 @@ If the user says the previous image was already right in style and only wants a 
 
 - If the article file cannot be read, say so and work only from the visible title, summary, or other supplied text.
 - If no image tool is available, return the full prompt and say that no image was generated.
-- If the first result fails the rubric, especially topic recognition or argument, revise before presenting it as done.
-- If two regenerations of the same concept still fail, stop regenerating, show the drafts, and ask the user to choose a new concept.
+- If a result drifts out of the visual language or loses the concept, redraw it before presenting it.
+- If two redraws of the same concept still drift, stop, show the drafts, and ask the user to choose a new concept.
 - If a requested edit would require copying an existing Anthropic or Claude cover, decline the copy and propose an original composition for the same article.

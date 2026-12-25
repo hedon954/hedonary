@@ -1,16 +1,6 @@
-# Review Rubric · Cover review and revision
+# Review Checklist · Cover review and revision
 
-## Score (5 items, 0–2 points each)
-
-| Dimension | 0 | 1 | 2 |
-|---|---|---|---|
-| Topic anchor | The domain is unreadable | Related graphics, but generic | The core object is recognizable at a glance |
-| Argument / tension | Decoration only | Expresses a problem | Clearly expresses the core conflict and the change |
-| Simplicity and hierarchy | Cluttered | Mostly clear | One main focus, no leftover parts |
-| Editorial print feel | 3D, photoreal, or smooth vector ad feel | Partly aligned, sketchy outlines or faint grain | Coarse printed grain, flat geometric blocks, restrained and distinct |
-| Delivery quality | Ratio or text is wrong | Small issues | 16:9, no text, clear as a thumbnail |
-
-Target: at least 8/10, and **topic anchor and argument/tension must both be 2**. If the score falls short, do not adopt the image only because the style looks attractive.
+Use these as a checklist while drawing and revising. Do not score candidates or attach a verdict to each one; when showing candidates, describe in one sentence how each picture reads.
 
 ## Five quick tests
 

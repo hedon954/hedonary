@@ -61,7 +61,7 @@ Why it worked: the wrapping comes from the subject itself (memory of preference)
 
 Concept that sounded reasonable: "Memory is a correctable knowledge state, so draw three offset cards with the top one being revised."
 
-What came out: flat rectangles holding rows of small squares. It read as a UI wireframe or a table, not as memory; topic anchor scored 0–1, and there was no wit. Regenerating it three times only produced cleaner wireframes.
+What came out: flat rectangles holding rows of small squares. It read as a UI wireframe or a table, not as memory, and there was no wit. Regenerating it three times only produced cleaner wireframes.
 
 Lessons:
 
