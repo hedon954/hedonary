@@ -45,7 +45,7 @@ Write a short internal brief. Do not interview the user item by item unless the 
 
 ### Step 2 · Design the concept before the style
 
-Propose at least **three distinct metaphors** internally, then keep the strongest. Each metaphor needs:
+Propose at least **three distinct metaphors** derived from this article's own thesis and distinctive detail. Each metaphor needs:
 
 - **A subject symbol**: one recognizable anchor for the article's topic, at most one. Examples: an image card, a clock, a page, a line of code.
 - **A force or conflict**: one change or contrast, such as surge versus boundary, fragments versus whole, or repetition versus reassembly.
@@ -60,7 +60,16 @@ Keep a metaphor only if:
 
 If every candidate is too abstract, add **one small graphic that anchors the article's topic**. Do not compensate by adding many objects.
 
-See `references/concept-playbook.md`.
+See `references/concept-playbook.md`. Its cases show **how to reason from a thesis to a picture**; they are not compositions to reuse. Never pick a case because the article shares its topic, and never copy a case's objects or layout. If a candidate resembles a case, it must be justified by this article's own sentence, not by the case.
+
+### Step 2.5 · Confirm the concept with the user
+
+Generating an image without agreeing on the concept is a lottery. Before the first generation, ask the user to pick one concept, using the structured question tool (such as `AskQuestion`) when available:
+
+- Offer the **2–3 strongest candidates**, each as one plain sentence describing what the picture shows and which part of the article it comes from, plus an option for the user to describe their own direction.
+- Put the recommended candidate first and mark it recommended.
+- Skip this step only when the user already named a concept, asked for N alternatives at once, approved a previous version, or asked for a local edit.
+- If the user rejects a result as ugly or off-topic, go back to this step with new concepts rather than regenerating variants of the rejected one.
 
 ### Step 3 · Apply the visual language
 
@@ -93,7 +102,7 @@ If the user asks for N alternatives, generate N covers whose **concepts actually
 
 ### Step 5 · Review the output and iterate
 
-Check the output against the five items in `references/quality-rubric.md`:
+Open every generated image and score it against `references/quality-rubric.md` before showing it as a candidate. If topic anchor or argument is below 2, revise instead of presenting it as done; when you do show a weak draft, say plainly which item it fails. Check these five items:
 
 1. **Topic recognition**: Without the article title, can the core object be recognized?
 2. **Argument**: Can the viewer see why this article was written?
@@ -111,6 +120,7 @@ If the user says the previous image was already right in style and only wants a 
 ## Output contract
 
 - When an image tool is available, output the image. If an explanation is needed, use one sentence for the chosen visual metaphor. Do not write a long design report.
+- **Always embed every candidate in the reply** with Markdown image syntax and the absolute file path, for example `![cover candidate](/absolute/path/cover.jpg)`. Do not rely on the tool output being visible to the user; they review only what the reply shows. When several drafts were generated in one turn, embed each one being discussed, including rejected drafts the reply refers to.
 - During visual exploration and revision, generate and present candidate images only; do not modify article files, create multiple draft files in the target project, or run unrelated build/browser checks until the user approves a version.
 - Do not add the article title or subtitle to the image. Even when the user supplies a title, it is **input for understanding the meaning**, not default typesetting.
 - Prefer `PNG` when export is available. Suggested size is `1920 × 1080` or another 16:9 size. A blog-optimized WebP may be added. If the generator cannot hit an exact size, crop without cutting off the key visual elements.
@@ -128,4 +138,5 @@ If the user says the previous image was already right in style and only wants a 
 - If the article file cannot be read, say so and work only from the visible title, summary, or other supplied text.
 - If no image tool is available, return the full prompt and say that no image was generated.
 - If the first result fails the rubric, especially topic recognition or argument, revise before presenting it as done.
+- If two regenerations of the same concept still fail, stop regenerating, show the drafts, and ask the user to choose a new concept.
 - If a requested edit would require copying an existing Anthropic or Claude cover, decline the copy and propose an original composition for the same article.
